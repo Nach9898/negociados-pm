@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#12355B">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Negociados PM</title>
+<style>
+:root{--azul:#12355B;--tinta:#16202B;--gris:#566372;--linea:#D3DAE1;--vacio:#EEF2F5;--aviso:#B3261E;--ok:#1B6B3A}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 "Segoe UI",Roboto,system-ui,-apple-system,sans-serif;color:var(--tinta);background:#fff;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #F2A900;outline-offset:2px}
+[hidden]{display:none!important}
+.ancho{max-width:640px;margin:0 auto;padding:0 16px}
+header{background:var(--azul);color:#fff;padding:18px 0 16px}
+h1{margin:0;font-size:24px;line-height:1.2;font-weight:700}
+header p{margin:4px 0 0;color:#D5E1EE}
+.buscar{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--linea);padding:10px 0}
+.buscar input{width:100%;height:46px;padding:0 14px;border:2px solid var(--linea);border-radius:6px;background:#fff}
+.buscar label{display:flex;align-items:center;gap:8px;margin-top:8px;min-height:32px;font-size:15px}
+.buscar label input{width:20px;height:20px;margin:0}
+ul{list-style:none;margin:0;padding:0}
+li{padding:14px 0 16px;border-bottom:1px solid var(--linea)}
+li.tocado{margin-left:-16px;border-left:5px solid var(--aviso);padding-left:11px}
+.cli{margin:0 0 8px;font-size:17px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
+.cli span{font-weight:400;color:var(--gris);margin-right:4px}
+.cuatro{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.cuatro button{min-height:52px;padding:4px 2px;border:2px solid var(--linea);border-radius:0;background:var(--vacio);color:var(--gris);font-size:14px;line-height:1.15}
+.cuatro button:first-child{border-radius:6px 0 0 6px}
+.cuatro button:last-child{border-radius:0 6px 6px 0}
+.cuatro button::before{content:"";display:block;height:16px;font-size:14px;line-height:16px;font-weight:700}
+.cuatro button[aria-pressed=true]{font-weight:700}
+.cuatro button[aria-pressed=true]::before{content:"✓"}
+.cuatro [data-n=CZA][aria-pressed=true]{background:#F5B700;border-color:#C99400;color:#2B2000}
+.cuatro [data-n=Gas][aria-pressed=true]{background:#1F5AA8;border-color:#17457F;color:#fff}
+.cuatro [data-n=Agua][aria-pressed=true]{background:#9ADCF0;border-color:#57B3CE;color:#0B3442}
+.cuatro [data-n=AC][aria-pressed=true]{background:#7A1F3D;border-color:#57142A;color:#fff}
+.nota{margin:8px 0 0;font-size:14px;color:var(--gris)}
+.tocado .nota.pend{color:var(--aviso);font-weight:600}
+h2{margin:28px 0 4px;font-size:19px}
+.ayuda{margin:0 0 12px;color:var(--gris);font-size:15px}
+.campos{display:grid;grid-template-columns:110px 1fr;gap:8px;margin-bottom:8px}
+.campo,textarea{width:100%;min-height:46px;padding:10px 12px;border:2px solid var(--linea);border-radius:6px;background:#fff}
+.sec{width:100%;min-height:46px;margin-top:8px;border:2px solid var(--azul);border-radius:6px;background:#fff;color:var(--azul);font-weight:600}
+.nuevo{padding:12px 0;border-bottom:1px solid var(--linea)}
+main{padding-bottom:140px}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:3;background:#fff;border-top:2px solid var(--azul);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.barra button{width:100%;min-height:52px;border:0;border-radius:6px;background:var(--azul);color:#fff;font-size:17px;font-weight:700}
+.barra button:disabled{background:#8A97A5;cursor:default}
+.estado{margin:0 0 8px;font-size:15px}
+.estado.mal{color:var(--aviso);font-weight:600}
+.estado.bien{color:var(--ok);font-weight:600}
+.centro{padding:40px 0;font-size:17px}
+</style>
+</head>
+<body>
+<header><div class="ancho"><h1>Negociados de Programa de Mercado</h1><p id="quien">Cargando tus clientes…</p></div></header>
+<main>
+  <div id="carga" class="ancho centro" role="status">Buscando cómo están hoy tus negociados. Puede tardar unos segundos.</div>
+  <div id="app" hidden>
+    <div class="buscar"><div class="ancho">
+      <input id="q" type="search" placeholder="Buscar por número o nombre" aria-label="Buscar cliente" autocomplete="off">
+      <label><input id="solo" type="checkbox"> <span id="solotxt">Ver solo los que cambiaron</span></label>
+    </div></div>
+    <div class="ancho">
+      <ul id="lista"></ul>
+      <p id="nada" class="ayuda centro" hidden></p>
+      <h2>¿Falta un cliente?</h2>
+      <p class="ayuda">Agregalo con su número y marcá lo que tiene negociado.</p>
+      <div id="nuevos"></div>
+      <button class="sec" id="agregar" type="button">Agregar un cliente</button>
+      <h2><label for="com">Comentario</label></h2>
+      <p class="ayuda">Opcional. Si querés aclarar algo, poné el número de cliente.</p>
+      <textarea id="com" rows="3" maxlength="500"></textarea>
+    </div>
+  </div>
+</main>
+<div class="barra" id="barra" hidden><div class="ancho">
+  <p class="estado" id="estado" role="status">No hay cambios para guardar.</p>
+  <button id="guardar" type="button" disabled>Guardar cambios</button>
+</div></div>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://script.google.com/macros/s/AKfycbzjAflsDJIbDeJOzX2AGVJkO8vrWSdIp4_ueqajEFewsSFyXygK2I_3tb3OtOdlmJ6i/exec';
+  var NEG = ['CZA', 'Gas', 'Agua', 'AC'], NOM = { CZA: 'Cerveza', Gas: 'Gaseosa', Agua: 'Agua', AC: 'Above Core' };
+  var $ = function (id) { return document.getElementById(id); };
+  var mem = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+  var clave = decodeURIComponent(location.hash.slice(1)).trim() || mem.get('neg-clave') || '';
+  var clientes = [], borr = { c: {}, n: [], com: '' }, guardando = false;
+  addEventListener('hashchange', function () { location.reload(); });
+
+  function el(t, cls, txt) { var e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function igual(a, b) { return a.join() === b.join(); }
+  function lista(a) { return a.length ? a.map(function (n) { return NOM[n]; }).join(', ') : 'nada'; }
+  function diff(a, b) {
+    return b.filter(function (n) { return a.indexOf(n) < 0; }).map(function (n) { return 'agregaste ' + NOM[n]; })
+      .concat(a.filter(function (n) { return b.indexOf(n) < 0; }).map(function (n) { return 'sacaste ' + NOM[n]; })).join(', ');
+  }
+  function salvar() {
+    var hay = Object.keys(borr.c).length || borr.n.length || borr.com;
+    mem.set('neg-borrador-' + clave, hay ? JSON.stringify(borr) : null);
+  }
+  function pedir(opc) {
+    var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, 45000);
+    opc = opc || {}; opc.credentials = 'omit'; opc.signal = ctl.signal; opc.cache = 'no-store';
+    return fetch(opc.method ? API : API + '?t=' + encodeURIComponent(clave), opc)
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .finally(function () { clearTimeout(tm); });
+  }
+  function cuatro(nombre, neg, alTocar) {
+    var g = el('div', 'cuatro'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Negociados de ' + nombre);
+    NEG.forEach(function (n) {
+      var b = el('button', '', NOM[n]); b.type = 'button'; b.dataset.n = n;
+      b.setAttribute('aria-pressed', neg.indexOf(n) >= 0);
+      b.onclick = function () {
+        if (guardando) return;
+        b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+        alTocar(NEG.filter(function (x) { return g.querySelector('[data-n=' + x + ']').getAttribute('aria-pressed') === 'true'; }));
+      };
+      g.appendChild(b);
+    });
+    return g;
+  }
+  function notas(li, c) {
+    li.querySelectorAll('.nota').forEach(function (x) { x.remove(); });
+    var p = borr.c[c.c]; li.classList.toggle('tocado', !!p);
+    if (p) li.appendChild(el('p', 'nota pend', 'Sin guardar: ' + diff(c.neg, p) + '.'));
+    if (c.nuevo) li.appendChild(el('p', 'nota', 'Lo agregaste vos' + (c.f ? ' el ' + c.f : '') + '.'));
+    else if (!igual(c.pi, c.neg)) li.appendChild(el('p', 'nota', 'Cambio guardado' + (c.f ? ' el ' + c.f : '') + '. En la PI figura: ' + lista(c.pi) + '.'));
+  }
+  function cambio(c) { return !!borr.c[c.c] || c.nuevo || !igual(c.pi, c.neg); }
+  function dibujar() {
+    var ul = $('lista'), q = $('q').value.trim().toLowerCase(), solo = $('solo').checked, n = 0;
+    ul.textContent = '';
+    clientes.forEach(function (c) {
+      if (q && c.c.toLowerCase().indexOf(q) < 0) return;
+      if (solo && !cambio(c)) return;
+      n++;
+      var li = el('li'), i = c.c.indexOf(' · '), h = el('p', 'cli');
+      h.appendChild(el('span', '', i < 0 ? '' : c.c.slice(0, i))); h.appendChild(document.createTextNode(i < 0 ? c.c : c.c.slice(i + 3)));
+      li.appendChild(h);
+      li.appendChild(cuatro(c.c, borr.c[c.c] || c.neg, function (neg) {
+        if (igual(neg, c.neg)) delete borr.c[c.c]; else borr.c[c.c] = neg;
+        notas(li, c); salvar(); barra();
+      }));
+      notas(li, c); ul.appendChild(li);
+    });
+    $('nada').hidden = n > 0;
+    $('nada').textContent = solo && !q ? 'Todavía no cambiaste ningún cliente.' : 'Ningún cliente coincide con la búsqueda. Si te falta, agregalo acá abajo.';
+    $('solotxt').textContent = 'Ver solo los que cambiaron (' + clientes.filter(cambio).length + ')';
+  }
+  function dibujarNuevos() {
+    var caja = $('nuevos'); caja.textContent = '';
+    borr.n.forEach(function (x, i) {
+      var d = el('div', 'nuevo'), f = el('div', 'campos');
+      [['cod', 'Número', 'numeric', 8], ['nom', 'Nombre', 'text', 60]].forEach(function (k) {
+        var t = el('input', 'campo'); t.placeholder = k[1]; t.setAttribute('aria-label', k[1] + ' del cliente nuevo'); t.inputMode = k[2]; t.maxLength = k[3]; t.value = x[k[0]];
+        t.oninput = function () { if (k[0] === 'cod') t.value = t.value.replace(/\D/g, ''); x[k[0]] = t.value; salvar(); barra(); }; f.appendChild(t);
+      });
+      d.appendChild(f);
+      d.appendChild(cuatro('cliente nuevo', x.neg, function (neg) { x.neg = neg; salvar(); barra(); }));
+      var s = el('button', 'sec', 'Quitar este cliente'); s.type = 'button';
+      s.onclick = function () { if (guardando) return; borr.n.splice(i, 1); salvar(); dibujarNuevos(); barra(); };
+      d.appendChild(s); caja.appendChild(d);
+    });
+  }
+  function barra(txt, cls) {
+    var n = Object.keys(borr.c).length + borr.n.length, hay = n || borr.com.trim();
+    $('estado').className = 'estado ' + (cls || '');
+    $('estado').textContent = txt || (n ? (n === 1 ? '1 cliente' : n + ' clientes') + ' sin guardar.' : hay ? 'Comentario sin guardar.' : 'No hay cambios para guardar.');
+    $('guardar').disabled = guardando || !hay;
+    $('guardar').textContent = guardando ? 'Guardando…' : 'Guardar cambios';
+    $('solotxt').textContent = 'Ver solo los que cambiaron (' + clientes.filter(cambio).length + ')';
+  }
+  function guardar() {
+    if (guardando) return;
+    var mal = borr.n.some(function (x) { return !x.cod.trim() || !x.nom.trim(); });
+    if (mal) { barra('Al cliente nuevo le falta el número o el nombre.', 'mal'); $('nuevos').scrollIntoView({ block: 'center' }); return; }
+    var rep = borr.n.filter(function (x) { return clientes.some(function (c) { return c.c.split(' ')[0] === x.cod; }); })[0];
+    if (rep) { barra('El cliente ' + rep.cod + ' ya está en tu lista. Cambialo ahí y quitá el nuevo.', 'mal'); return; }
+    guardando = true; $('app').inert = true; barra('Guardando. No cierres la página.');
+    pedir({ method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ t: clave,
+      cambios: Object.keys(borr.c).map(function (k) { return { c: k, neg: borr.c[k] }; }), nuevos: borr.n, comentario: borr.com.trim() }) })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.error);
+        clientes = r.clientes; borr = { c: {}, n: [], com: '' }; salvar(); $('com').value = '';
+        guardando = false; $('app').inert = false; dibujar(); dibujarNuevos(); barra('Listo, quedó guardado.', 'bien');
+      }).catch(function (e) {
+        guardando = false; $('app').inert = false;
+        barra(e.message === 'ocupado' ? 'Hay otro guardado en curso. Esperá unos segundos y tocá Guardar de nuevo.' : 'No se pudo guardar. Revisá la conexión y tocá Guardar de nuevo: tus cambios siguen acá.', 'mal');
+      });
+  }
+  function falla(t, reintentar) {
+    $('quien').textContent = 'No se pudo abrir tu lista'; $('carga').textContent = t;
+    if (reintentar) { var b = el('button', 'sec', 'Probar de nuevo'); b.type = 'button'; b.onclick = function () { location.reload(); }; $('carga').appendChild(b); }
+  }
+  $('q').oninput = dibujar; $('solo').onchange = dibujar; $('guardar').onclick = guardar;
+  $('agregar').onclick = function () { if (borr.n.length >= 20) return; borr.n.push({ cod: '', nom: '', neg: [] }); salvar(); dibujarNuevos(); barra(); $('nuevos').lastChild.querySelector('input').focus(); };
+  $('com').oninput = function () { borr.com = $('com').value; salvar(); barra(); };
+
+  if (!clave) { falla('A este link le falta tu clave. Abrí el link completo que te pasó Nacho.'); return; }
+  pedir().then(function (r) {
+    if (!r.ok) { falla('Este link no es válido. Pedile a Nacho tu link.'); return; }
+    mem.set('neg-clave', clave); clientes = r.clientes;
+    try { var b = JSON.parse(mem.get('neg-borrador-' + clave)); if (b && b.c && b.n) borr = { c: b.c, n: b.n, com: b.com || '' }; } catch (e) {}
+    Object.keys(borr.c).forEach(function (k) { var c = clientes.filter(function (x) { return x.c === k; })[0]; if (!c || igual(c.neg, borr.c[k])) delete borr.c[k]; });
+    salvar();
+    $('quien').textContent = r.prom + ', ' + clientes.length + ' clientes. Lo que está marcado está negociado.';
+    $('com').value = borr.com; $('carga').hidden = true; $('app').hidden = false; $('barra').hidden = false;
+    dibujar(); dibujarNuevos(); barra();
+  }).catch(function () { falla('No se pudo conectar. Revisá la señal y probá de nuevo.', true); });
+})();
+</script>
+</body>
+</html>
