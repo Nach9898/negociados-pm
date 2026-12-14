@@ -41,7 +41,10 @@ li.tocado{margin-left:-16px;border-left:5px solid var(--aviso);padding-left:11px
 .cuatro [data-n=Gas][aria-pressed=true]{background:#1F5AA8;border-color:#17457F;color:#fff}
 .cuatro [data-n=Agua][aria-pressed=true]{background:#9ADCF0;border-color:#57B3CE;color:#0B3442}
 .cuatro [data-n=AC][aria-pressed=true]{background:#7A1F3D;border-color:#57142A;color:#fff}
+.cuatro button[data-rev][data-n]{background:#fff!important;border:2px dashed #B26B00!important;color:#7A4B00!important}
+.cuatro button[data-rev][data-n]::before{content:"En revisión";font-size:11px;font-weight:600}
 .nota{margin:8px 0 0;font-size:14px;color:var(--gris)}
+.nota+.nota{margin-top:2px}.nota.rev{color:#7A4B00;font-weight:600}.nota.si{color:var(--ok)}.nota.no{color:var(--aviso)}
 .tocado .nota.pend{color:var(--aviso);font-weight:600}
 h2{margin:28px 0 4px;font-size:19px}
 .ayuda{margin:0 0 12px;color:var(--gris);font-size:15px}
@@ -56,13 +59,62 @@ main{padding-bottom:140px}
 .estado{margin:0 0 8px;font-size:15px}
 .estado.mal{color:var(--aviso);font-weight:600}
 .estado.bien{color:var(--ok);font-weight:600}
-.centro{padding:40px 0;font-size:17px}
+.centro{padding:40px 16px;font-size:17px}
+header .ancho{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#salir{flex:none;min-height:40px;padding:0 12px;border:1px solid #7C96B2;border-radius:6px;background:none;color:#fff;font-size:15px}
+.ingreso{max-width:420px;padding-top:28px}
+.ingreso h2{margin:0 0 4px}
+.ingreso label{display:block;margin:16px 0 4px;font-weight:600}
+.ingreso label.ver{display:flex;align-items:center;gap:8px;font-weight:400;min-height:44px;margin:4px 0}
+.ingreso label.ver input{width:20px;height:20px;margin:0}
+.pri{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:6px;background:var(--azul);color:#fff;font-size:17px;font-weight:700}
+.pri:disabled{background:#8A97A5}
+.solapas{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--linea)}
+.solapas .ancho{display:flex;gap:4px}
+.solapas button{flex:1;min-height:50px;border:0;border-bottom:4px solid transparent;background:none;color:var(--gris);font-size:15px}
+.solapas button[aria-selected=true]{border-color:var(--azul);color:var(--tinta);font-weight:700}
+.filtros{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0}
+.filtros input{grid-column:1/-1}
+.pide{margin:0 0 2px}
+.alta,.baja{display:inline-block;padding:1px 8px;border-radius:4px;font-weight:700;font-size:14px}
+.alta{background:#D8EFDF;color:#134F2A}.baja{background:#FBE0DD;color:#8C1D18}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.dos button{min-height:48px;border-radius:6px;font-weight:700;border:2px solid var(--ok);background:var(--ok);color:#fff}
+.dos button.no{border-color:var(--aviso);background:#fff;color:var(--aviso)}
+.dos button:disabled,.sec:disabled{opacity:.5}
+.motivo{margin-top:10px}
 </style>
 </head>
 <body>
-<header><div class="ancho"><h1>Negociados de Programa de Mercado</h1><p id="quien">Cargando tus clientes…</p></div></header>
+<header><div class="ancho"><div><h1>Negociados de Programa de Mercado</h1><p id="quien"></p></div><button id="salir" type="button" hidden>Salir</button></div></header>
 <main>
-  <div id="carga" class="ancho centro" role="status">Buscando cómo están hoy tus negociados. Puede tardar unos segundos.</div>
+  <div id="carga" class="ancho centro" role="status">Abriendo. Puede tardar unos segundos.</div>
+  <form id="ingreso" class="ancho ingreso" hidden>
+    <h2 id="ing-tit"></h2><p class="ayuda" id="ing-ayuda"></p>
+    <label for="u">Usuario</label>
+    <input class="campo" id="u" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30">
+    <label for="p1">Contraseña</label>
+    <input class="campo" id="p1" name="password" type="password" maxlength="100">
+    <div id="rep"><label for="p2">Repetí la contraseña</label>
+    <input class="campo" id="p2" type="password" autocomplete="new-password" maxlength="100"></div>
+    <label class="ver"><input id="mostrar" type="checkbox"> Mostrar la contraseña</label>
+    <p class="estado" id="ing-est" role="status"></p>
+    <button class="pri" id="ing-ok" type="submit">Entrar</button>
+  </form>
+  <div id="revisor" hidden>
+    <div class="solapas"><div class="ancho" role="tablist">
+      <button type="button" role="tab" data-v="rev"></button><button type="button" role="tab" data-v="hist">Historial</button><button type="button" role="tab" data-v="us">Usuarios</button>
+    </div></div>
+    <div class="ancho">
+      <p class="estado" id="rev-est" role="status"></p>
+      <div class="filtros" id="filtros">
+        <input class="campo" id="hq" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente">
+        <select class="campo" id="hp" aria-label="Promotor"></select>
+        <select class="campo" id="ht" aria-label="Tipo de pedido"><option value="">Altas y bajas</option><option value="alta">Solo altas</option><option value="baja">Solo bajas</option></select>
+      </div>
+      <div id="pedidos"></div>
+    </div>
+  </div>
   <div id="app" hidden>
     <div class="buscar"><div class="ancho">
       <input id="q" type="search" placeholder="Buscar por número o nombre" aria-label="Buscar cliente" autocomplete="off">
@@ -93,8 +145,9 @@ main{padding-bottom:140px}
   var $ = function (id) { return document.getElementById(id); };
   var mem = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
-  var clave = decodeURIComponent(location.hash.slice(1)).trim() || mem.get('neg-clave') || '';
-  var clientes = [], borr = { c: {}, n: [], com: '' }, guardando = false;
+  var inv = decodeURIComponent(location.hash.slice(1)).trim(), ses = mem.get('neg-sesion') || '', yo = '', rol = '';
+  mem.set('neg-clave', null);
+  var clientes = [], borr = { c: {}, n: [], com: '' }, guardando = false, sup = 'tu supervisor', pedidos = [], usuarios = [], vista = 'rev';
   addEventListener('hashchange', function () { location.reload(); });
 
   function el(t, cls, txt) { var e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -106,13 +159,14 @@ main{padding-bottom:140px}
   }
   function salvar() {
     var hay = Object.keys(borr.c).length || borr.n.length || borr.com;
-    mem.set('neg-borrador-' + clave, hay ? JSON.stringify(borr) : null);
+    mem.set('neg-borrador-' + yo, hay ? JSON.stringify(borr) : null);
   }
-  function pedir(opc) {
+  function pedir(d) {
     var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, 45000);
-    opc = opc || {}; opc.credentials = 'omit'; opc.signal = ctl.signal; opc.cache = 'no-store';
-    return fetch(opc.method ? API : API + '?t=' + encodeURIComponent(clave), opc)
+    if (ses && !('u' in d && d.a === 'entrar') && d.a !== 'crear') d.s = ses;
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d), credentials: 'omit', cache: 'no-store', signal: ctl.signal })
       .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (r) { if (r.error === 'sesion') { mem.set('neg-sesion', null); ses = ''; ingreso('entrar', yo, 'Tu sesión venció. Entrá de nuevo.'); throw new Error('sesion'); } return r; })
       .finally(function () { clearTimeout(tm); });
   }
   function cuatro(nombre, neg, alTocar) {
@@ -133,10 +187,21 @@ main{padding-bottom:140px}
     li.querySelectorAll('.nota').forEach(function (x) { x.remove(); });
     var p = borr.c[c.c]; li.classList.toggle('tocado', !!p);
     if (p) li.appendChild(el('p', 'nota pend', 'Sin guardar: ' + diff(c.neg, p) + '.'));
-    if (c.nuevo) li.appendChild(el('p', 'nota', 'Lo agregaste vos' + (c.f ? ' el ' + c.f : '') + '.'));
-    else if (!igual(c.pi, c.neg)) li.appendChild(el('p', 'nota', 'Cambio guardado' + (c.f ? ' el ' + c.f : '') + '. En la PI figura: ' + lista(c.pi) + '.'));
+    li.querySelectorAll('.cuatro button').forEach(function (b) { b.removeAttribute('data-rev'); });
+    (c.est || []).forEach(function (x) {
+      var t = (x.alta ? 'Alta de ' : 'Baja de ') + NOM[x.n] + ': ', k = '';
+      if (x.e === 'Pendiente') {
+        t += 'en revisión, falta el OK de ' + sup + '.'; k = ' rev';
+        var b = li.querySelector('.cuatro [data-n=' + x.n + ']');
+        if (b && (!p || (p.indexOf(x.n) >= 0) === (c.neg.indexOf(x.n) >= 0))) b.setAttribute('data-rev', '1');
+      } else if (x.e === 'Rechazado') { t += sup + ' no la aprobó' + (x.com ? ': ' + x.com : '') + '.'; k = ' no'; }
+      else { t += 'aprobada por ' + sup + (x.paso === 'Cargado en Chess' ? ' y cargada en Chess.' : '.'); k = ' si'; }
+      li.appendChild(el('p', 'nota' + k, t));
+    });
+    if (c.nuevo) li.appendChild(el('p', 'nota', 'No estaba en la PI, lo agregaste vos.'));
+    else if (!igual(c.pi, c.neg)) li.appendChild(el('p', 'nota', 'En la PI figura: ' + lista(c.pi) + '.'));
   }
-  function cambio(c) { return !!borr.c[c.c] || c.nuevo || !igual(c.pi, c.neg); }
+  function cambio(c) { return !!borr.c[c.c] || c.nuevo || !igual(c.pi, c.neg) || (c.est || []).length > 0; }
   function dibujar() {
     var ul = $('lista'), q = $('q').value.trim().toLowerCase(), solo = $('solo').checked, n = 0;
     ul.textContent = '';
@@ -187,36 +252,158 @@ main{padding-bottom:140px}
     var rep = borr.n.filter(function (x) { return clientes.some(function (c) { return c.c.split(' ')[0] === x.cod; }); })[0];
     if (rep) { barra('El cliente ' + rep.cod + ' ya está en tu lista. Cambialo ahí y quitá el nuevo.', 'mal'); return; }
     guardando = true; $('app').inert = true; barra('Guardando. No cierres la página.');
-    pedir({ method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ t: clave,
-      cambios: Object.keys(borr.c).map(function (k) { return { c: k, neg: borr.c[k] }; }), nuevos: borr.n, comentario: borr.com.trim() }) })
+    pedir({ a: 'guardar',
+      cambios: Object.keys(borr.c).map(function (k) { return { c: k, neg: borr.c[k] }; }), nuevos: borr.n, comentario: borr.com.trim() })
       .then(function (r) {
         if (!r.ok) throw new Error(r.error);
         clientes = r.clientes; borr = { c: {}, n: [], com: '' }; salvar(); $('com').value = '';
-        guardando = false; $('app').inert = false; dibujar(); dibujarNuevos(); barra('Listo, quedó guardado.', 'bien');
+        guardando = false; $('app').inert = false; dibujar(); dibujarNuevos(); barra('Listo, quedó guardado. Lo que pediste queda en revisión hasta que ' + sup + ' dé el OK.', 'bien');
       }).catch(function (e) {
         guardando = false; $('app').inert = false;
         barra(e.message === 'ocupado' ? 'Hay otro guardado en curso. Esperá unos segundos y tocá Guardar de nuevo.' : 'No se pudo guardar. Revisá la conexión y tocá Guardar de nuevo: tus cambios siguen acá.', 'mal');
       });
   }
   function falla(t, reintentar) {
-    $('quien').textContent = 'No se pudo abrir tu lista'; $('carga').textContent = t;
+    $('carga').textContent = t;
+    $('carga').hidden = false;
     if (reintentar) { var b = el('button', 'sec', 'Probar de nuevo'); b.type = 'button'; b.onclick = function () { location.reload(); }; $('carga').appendChild(b); }
   }
   $('q').oninput = dibujar; $('solo').onchange = dibujar; $('guardar').onclick = guardar;
   $('agregar').onclick = function () { if (borr.n.length >= 20) return; borr.n.push({ cod: '', nom: '', neg: [] }); salvar(); dibujarNuevos(); barra(); $('nuevos').lastChild.querySelector('input').focus(); };
   $('com').oninput = function () { borr.com = $('com').value; salvar(); barra(); };
 
-  if (!clave) { falla('A este link le falta tu clave. Abrí el link completo que te pasó Nacho.'); return; }
-  pedir().then(function (r) {
-    if (!r.ok) { falla('Este link no es válido. Pedile a Nacho tu link.'); return; }
-    mem.set('neg-clave', clave); clientes = r.clientes;
-    try { var b = JSON.parse(mem.get('neg-borrador-' + clave)); if (b && b.c && b.n) borr = { c: b.c, n: b.n, com: b.com || '' }; } catch (e) {}
+
+  // ---------- Ingreso ----------
+  var modo = 'entrar';
+  function solo_(id) { ['carga', 'ingreso', 'app', 'revisor'].forEach(function (x) { $(x).hidden = x !== id; }); $('barra').hidden = id !== 'app'; $('salir').hidden = id !== 'app' && id !== 'revisor'; }
+  function ingreso(m, u, aviso) {
+    modo = m; solo_('ingreso'); var c = m === 'crear';
+    $('quien').textContent = '';
+    $('ing-tit').textContent = c ? 'Creá tu contraseña' : 'Entrá con tu usuario';
+    $('ing-ayuda').textContent = c ? 'Es la primera vez que entrás. Tu usuario es ' + u + '. Elegí una contraseña de 8 caracteres o más, que no uses en otro lado.' : 'Si te olvidaste la contraseña, pedile a Nacho que la blanquee.';
+    $('u').value = u || ''; $('u').readOnly = c; $('p1').value = $('p2').value = '';
+    $('p1').autocomplete = c ? 'new-password' : 'current-password'; $('rep').hidden = !c;
+    $('ing-ok').textContent = c ? 'Crear y entrar' : 'Entrar'; avisoIng(aviso, aviso && 'mal');
+  }
+  function avisoIng(t, cls) { $('ing-est').textContent = t || ''; $('ing-est').className = 'estado ' + (cls || ''); }
+  $('mostrar').onchange = function () { $('p1').type = $('p2').type = $('mostrar').checked ? 'text' : 'password'; };
+  $('ingreso').onsubmit = function (ev) {
+    ev.preventDefault();
+    var c = modo === 'crear', u = $('u').value.trim(), p = $('p1').value;
+    if (!u || !p) return avisoIng('Completá usuario y contraseña.', 'mal');
+    if (c && p.length < 8) return avisoIng('La contraseña tiene que tener 8 caracteres o más.', 'mal');
+    if (c && p !== $('p2').value) return avisoIng('Las dos contraseñas no son iguales.', 'mal');
+    $('ing-ok').disabled = true; avisoIng('Entrando…');
+    pedir(c ? { a: 'crear', inv: inv, p: p } : { a: 'entrar', u: u, p: p }).then(function (r) {
+      $('ing-ok').disabled = false;
+      if (r.ok) return abrir(r);
+      if (r.error === 'ya') return ingreso('entrar', r.u, 'Ya tenés una contraseña creada. Entrá con esa.');
+      avisoIng({ datos: 'El usuario o la contraseña no son correctos.', espera: 'Hubo muchos intentos seguidos. Esperá 15 minutos y probá de nuevo.', ocupado: 'Hay mucha gente entrando. Probá de nuevo en unos segundos.', invitacion: 'Este link no es válido. Pedile a Nacho uno nuevo.' }[r.error] || 'No se pudo entrar. Probá de nuevo.', 'mal');
+    }).catch(function () { $('ing-ok').disabled = false; avisoIng('No se pudo conectar. Revisá la señal y probá de nuevo.', 'mal'); });
+  };
+  $('salir').onclick = function () {
+    if (rol === 'prom' && (Object.keys(borr.c).length || borr.n.length || borr.com.trim())) { barra('Tenés cambios sin guardar. Guardalos antes de salir.', 'mal'); return; }
+    var u = yo; pedir({ a: 'salir' }).catch(function () {}); mem.set('neg-sesion', null); ses = ''; ingreso('entrar', u);
+  };
+  function abrir(r) {
+    if (r.s) { ses = r.s; mem.set('neg-sesion', ses); }
+    $('p1').value = $('p2').value = '';
+    if (location.hash) history.replaceState(null, '', location.pathname);
+    yo = r.u; rol = r.rol; sup = r.sup || sup;
+    if (rol !== 'prom') { vista = 'rev'; solo_('revisor'); revisor(r); return; }
+    clientes = r.clientes; borr = { c: {}, n: [], com: '' };
+    try { var b = JSON.parse(mem.get('neg-borrador-' + yo)); if (b && b.c && b.n) borr = { c: b.c, n: b.n, com: b.com || '' }; } catch (e) {}
     Object.keys(borr.c).forEach(function (k) { var c = clientes.filter(function (x) { return x.c === k; })[0]; if (!c || igual(c.neg, borr.c[k])) delete borr.c[k]; });
     salvar();
-    $('quien').textContent = r.prom + ', ' + clientes.length + ' clientes. Lo que está marcado está negociado.';
-    $('com').value = borr.com; $('carga').hidden = true; $('app').hidden = false; $('barra').hidden = false;
-    dibujar(); dibujarNuevos(); barra();
-  }).catch(function () { falla('No se pudo conectar. Revisá la señal y probá de nuevo.', true); });
+    $('quien').textContent = r.nom + ', ' + clientes.length + ' clientes. Tocá para pedir un alta o una baja.';
+    $('com').value = borr.com; solo_('app'); dibujar(); dibujarNuevos(); barra();
+  }
+
+  // ---------- Peter y Nacho ----------
+  function revisor(r) {
+    pedidos = r.pedidos || pedidos; usuarios = r.usuarios || usuarios; if (r.nom) $('quien').textContent = r.nom;
+    var pend = pedidos.filter(function (x) { return x.e === 'Pendiente'; }).length;
+    document.querySelectorAll('.solapas button').forEach(function (b) {
+      b.setAttribute('aria-selected', b.dataset.v === vista); b.hidden = b.dataset.v === 'us' && rol !== 'admin';
+      if (b.dataset.v === 'rev') b.textContent = 'Para revisar (' + pend + ')';
+      b.onclick = function () { vista = b.dataset.v; revEst(''); revisor({}); };
+    });
+    var v = $('hp').value, ps = pedidos.map(function (x) { return x.prom; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort();
+    $('hp').textContent = ''; [''].concat(ps).forEach(function (x) { var o = el('option', '', x || 'Todos los promotores'); o.value = x; $('hp').appendChild(o); }); $('hp').value = ps.indexOf(v) < 0 ? '' : v;
+    $('filtros').hidden = vista !== 'hist';
+    listar();
+  }
+  function revEst(t, cls) { $('rev-est').textContent = t || ''; $('rev-est').className = 'estado ' + (cls || ''); }
+  function listar() {
+    var caja = $('pedidos'); caja.textContent = '';
+    if (vista === 'us') return verUsuarios(caja);
+    var q = $('hq').value.trim().toLowerCase(), l = pedidos.filter(function (x) {
+      if (vista === 'rev') return x.e === 'Pendiente';
+      return (!q || (x.c + ' ' + (x.txt || '')).toLowerCase().indexOf(q) >= 0) && (!$('hp').value || x.prom === $('hp').value) && (!$('ht').value || (x.n && ($('ht').value === 'alta') === x.alta));
+    });
+    if (!l.length) { caja.appendChild(el('p', 'ayuda centro', vista === 'rev' ? 'No hay pedidos para revisar.' : 'Ningún pedido coincide.')); return; }
+    if (vista === 'hist') { var u0 = el('ul'); l.forEach(function (x) { u0.appendChild(fila(x, true)); }); caja.appendChild(u0); return; }
+    if (rol === 'sup') caja.appendChild(el('p', 'ayuda', 'Antes de aprobar un alta, fijate que el cliente cumpla las contraprestaciones.'));
+    l.map(function (x) { return x.prom; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).forEach(function (pr) {
+      caja.appendChild(el('h2', '', pr)); var ul = el('ul');
+      l.forEach(function (x) { if (x.prom === pr) ul.appendChild(fila(x, false)); }); caja.appendChild(ul);
+    });
+  }
+  function fila(x, hist) {
+    var li = el('li'), i = x.c.indexOf(' · '), h = el('p', 'cli');
+    if (x.c) { h.appendChild(el('span', '', x.c.slice(0, i))); h.appendChild(document.createTextNode(x.c.slice(i + 3))); li.appendChild(h); }
+    if (x.txt) { li.appendChild(el('p', 'pide', x.txt)); li.appendChild(el('p', 'nota', x.prom + ', ' + x.f)); return li; }
+    var p = el('p', 'pide'); p.appendChild(el('span', x.alta ? 'alta' : 'baja', x.alta ? 'Alta' : 'Baja')); p.appendChild(document.createTextNode(' ' + NOM[x.n])); li.appendChild(p);
+    li.appendChild(el('p', 'nota', (hist ? x.prom + ', p' : 'P') + 'edido el ' + x.f + '. Antes tenía: ' + x.antes + '.'));
+    if (hist) li.appendChild(el('p', 'nota ' + ({ OK: 'si', Rechazado: 'no', Pendiente: 'rev' }[x.e] || ''),
+      x.e === 'OK' ? 'Aprobado por ' + sup + '. ' + (x.paso ? x.paso + '.' : 'Falta pasarlo a Wally.') : x.e === 'Rechazado' ? 'Rechazado por ' + sup + (x.com ? ': ' + x.com : '') + '.' : x.e === 'Pendiente' ? 'En revisión.' : 'Lo anuló el promotor.'));
+    if (rol === 'sup' && x.e === 'Pendiente') {
+      var d = el('div', 'dos'), si = el('button', '', 'Aprobar'), no = el('button', 'no', 'Rechazar'); si.type = no.type = 'button';
+      si.onclick = function () { mandar({ a: 'decidir', id: x.id, e: 'OK' }, 'Aprobado: ' + (x.alta ? 'alta' : 'baja') + ' de ' + NOM[x.n] + ', ' + x.c + '.'); };
+      no.onclick = function () {
+        if (li.querySelector('.motivo')) return;
+        var m = el('div', 'motivo'), t = el('input', 'campo'), b = el('button', 'sec', 'Confirmar el rechazo'); b.type = 'button'; t.maxLength = 300; t.placeholder = 'Motivo (lo ve el promotor)'; t.setAttribute('aria-label', 'Motivo del rechazo');
+        b.onclick = function () { mandar({ a: 'decidir', id: x.id, e: 'Rechazado', com: t.value.trim() }, 'Rechazado: ' + NOM[x.n] + ', ' + x.c + '.'); };
+        m.appendChild(t); m.appendChild(b); li.appendChild(m); t.focus();
+      };
+      d.appendChild(si); d.appendChild(no); li.appendChild(d);
+    }
+    if (rol === 'sup' && hist && !x.paso && (x.e === 'OK' || x.e === 'Rechazado')) li.appendChild(boton('Volver a revisión', { a: 'decidir', id: x.id, e: 'Pendiente' }, 'Volvió a revisión: ' + x.c + '.'));
+    if (rol === 'admin' && hist && x.e === 'OK' && x.paso !== 'Cargado en Chess') {
+      var s = x.paso ? 'Cargado en Chess' : 'Pasado a Wally';
+      li.appendChild(boton('Marcar: ' + s.toLowerCase().replace('wally', 'Wally').replace('chess', 'Chess'), { a: 'paso', id: x.id, paso: s }, s + ': ' + x.c + '.'));
+    }
+    return li;
+  }
+  function boton(t, d, listo) { var b = el('button', 'sec', t); b.type = 'button'; b.onclick = function () { mandar(d, listo); }; return b; }
+  function mandar(d, listo) {
+    if (guardando) return; guardando = true; $('pedidos').inert = true; revEst('Guardando…');
+    document.querySelectorAll('#pedidos button').forEach(function (b) { b.disabled = true; });
+    pedir(d).then(function (r) {
+      if (!r.ok && r.error !== 'cambio') throw new Error(r.error);
+      revisor(r); revEst(r.ok ? listo : 'Ese pedido cambió mientras lo mirabas. Ya está actualizado, revisalo de nuevo.', r.ok ? 'bien' : 'mal');
+    }).catch(function () { listar(); revEst('No se pudo guardar. Revisá la conexión y probá de nuevo.', 'mal'); })
+      .finally(function () { guardando = false; $('pedidos').inert = false; $('rev-est').scrollIntoView({ block: 'nearest' }); });
+  }
+  function verUsuarios(caja) {
+    var ul = el('ul'); caja.appendChild(el('p', 'ayuda', 'Si blanqueás una contraseña, esa persona crea otra entrando con su link de invitación.'));
+    usuarios.forEach(function (x) {
+      var li = el('li'); li.appendChild(el('p', 'cli', x.nom)); li.appendChild(el('p', 'nota ' + (x.listo ? 'si' : ''), 'Usuario ' + x.u + '. ' + (x.listo ? 'Ya creó su contraseña.' : 'Todavía no entró.')));
+      if (x.listo && x.u !== yo) li.appendChild(boton('Blanquear contraseña', { a: 'blanquear', u: x.u }, 'Contraseña blanqueada: ' + x.nom + '.'));
+      ul.appendChild(li);
+    });
+    caja.appendChild(ul);
+  }
+  $('hq').oninput = $('hp').onchange = $('ht').onchange = listar;
+
+  function arrancar() {
+    if (ses) return pedir({ a: 'ver' }).then(function (r) { if (r.ok) abrir(r); else throw new Error(r.error); });
+    if (!inv) { ingreso('entrar'); return Promise.resolve(); }
+    return pedir({ a: 'crear', inv: inv }).then(function (r) {
+      if (r.ok) ingreso('crear', r.u); else if (r.error === 'ya') ingreso('entrar', r.u); else ingreso('entrar', '', 'Este link no es válido. Pedile a Nacho uno nuevo.');
+    });
+  }
+  arrancar().catch(function (e) { if (e.message !== 'sesion') falla('No se pudo conectar. Revisá la señal y probá de nuevo.', true); });
 })();
 </script>
 </body>
